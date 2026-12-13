@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pycoffer-plugin-skel"
+version = "0.1.0"
+description = "A skeleton plugin for PyCoffer"
+readme = "README.md"
+requires-python = ">= 3.9"
+license = {text = "MIT"}
+authors = [
+  {name = "Plugin Author", email = "author@example.com"},
+]
+keywords = ["pycoffer", "coffer", "plugin"]
+dependencies = [
+  # The plugin API (pycoffer.plugins) and the cofferfile.plugin entry point group.
+  "pycoffer >= 0.1.4",
+  # Add the dependencies of your plugin here, as few as possible.
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security :: Cryptography",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-cov", "ruff"]
+
+# PyCoffer finds the plugins through this entry point group.
+# The name (left) is what users give to Coffer.plugin("<name>") and to the
+# profiles : it must be unique, never the name of a built-in plugin.
+[project.entry-points."cofferfile.plugin"]
+skel = "pycoffer_skel.plugin:Skel"
+
+[project.urls]
+PyCoffer = "https://github.com/bibi21000/PyCoffer"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pycoffer_skel"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The fixtures which validate a plugin (shipped by PyCoffer, not loaded automatically)
+addopts = "-p pycoffer.pytest_plugin"
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "S", "BLE", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]

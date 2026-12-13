@@ -1,0 +1,72 @@
+# Tests of every plugin of the plugins/ directory, each one in its own environment.
+# A plugin is tested alone: it must not need another plugin of this repository.
+name: tests-plugins
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The fixtures which validate the plugins (pycoffer.pytest_plugin) come from the
+  # development version of PyCoffer until they are released on PyPI.
+  PYCOFFER_SPEC: "pycoffer @ git+https://github.com/bibi21000/PyCoffer@main"
+
+jobs:
+  discover:
+    name: discover the plugins
+    runs-on: ubuntu-latest
+    outputs:
+      plugins: ${{ steps.list.outputs.plugins }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: list
+        run: echo "plugins=$(python manage.py list --json)" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: ${{ matrix.plugin }} (py${{ matrix.python }}, ${{ matrix.os }})
+    needs: discover
+    # Nothing to test when there is no plugin yet
+    if: needs.discover.outputs.plugins != '[]'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.discover.outputs.plugins) }}
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.9', '3.12', '3.13']
+        exclude:
+          # macOS and Windows: one version of Python is enough
+          - { os: macos-latest, python: '3.9' }
+          - { os: macos-latest, python: '3.13' }
+          - { os: windows-latest, python: '3.9' }
+          - { os: windows-latest, python: '3.13' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install PyCoffer and the plugin
+        working-directory: plugins/${{ matrix.plugin }}
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "$PYCOFFER_SPEC"
+          python -m pip install -e ".[test]"
+      - name: Lint
+        working-directory: plugins/${{ matrix.plugin }}
+        run: ruff check .
+      - name: Test
+        working-directory: plugins/${{ matrix.plugin }}
+        run: python -m pytest -v

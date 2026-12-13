@@ -1,0 +1,20 @@
+# This file only configures the tooling of the repository (manage.py and its tests).
+# Each plugin has its own pyproject.toml, and __skel__ is the template of them.
+[project]
+name = "pycoffer-plugins-repository"
+version = "0"
+requires-python = ">= 3.9"
+description = "Tooling of the PyCoffer-Plugins repository (not distributed)"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["plugins/*/", "__skel__"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "S", "BLE", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603", "S607"]
