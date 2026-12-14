@@ -11,6 +11,13 @@ from click.testing import CliRunner
 PLUGIN = "skel"
 
 
+@pytest.fixture(params=["bank", "store"])
+def coffer_type(request):
+    """Run every test on each real coffer type (the default of PyCoffer is the whole tuple
+    for ``plugin_contract`` and only its first item for ``coffer_env``)."""
+    return (request.param,)
+
+
 def test_contract(plugin_contract):
     plugin_contract(PLUGIN)
 
@@ -80,7 +87,7 @@ def test_cli(coffer_env):
 
     runner = CliRunner()
     base = ["skel"]
-    opts = ["-c", coffer_env.conf, "-f", "test"]
+    opts = ["-c", coffer_env.conffile, "-f", "test"]
     result = runner.invoke(cli, [*base, "add", *opts, "--name", "k", "--value", "v"])
     assert result.exit_code == 0, result.output
     result = runner.invoke(cli, [*base, "ls", *opts])

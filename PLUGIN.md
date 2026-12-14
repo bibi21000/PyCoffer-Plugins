@@ -232,10 +232,10 @@ it**: implement what is possible and explain the conflict in your report.
 
   | Fixture | What it gives |
   |---|---|
-  | `plugin_contract` | `plugin_contract("{{NAME}}")` fails the test with **every** contract violation: entry point, base class, category, `desc`, `arcname`, `store_classes`, store round trip through the restricted loader, `cli()`, profile parameters. |
-  | `coffer_env` | A real, empty coffer in a temporary directory. `coffer_env.open("ab")` opens it (`"wb"` creates, `"ab"` modifies, `"rb"` reads), `coffer_env.conf` is its private configuration file (for the CLI: `-c <conf> -f test`), `coffer_env.path`, `coffer_env.type`. |
-  | `coffer_type` | Parametrised on `bank` and `store`: every test using `coffer_env` runs on both. Override it to restrict the types, only with a good reason. |
-  | `coffer_open` | `coffer_env.open` alone. |
+  | `plugin_contract` | `plugin_contract("{{NAME}}")` fails the test with **every** contract violation: entry point, base class, category, `desc`, `arcname`, `store_classes`, store round trip through the restricted loader (on every type of `coffer_type`), `cli()`, profile parameters. |
+  | `coffer_env` | A real, empty coffer in a temporary directory, of the first type of `coffer_type`. `coffer_env.open("ab")` opens it (`"wb"` creates, `"ab"` modifies, `"rb"` reads). `coffer_env.conffile` is the path of its private configuration file (for the CLI: `-c <conffile> -f test`), `coffer_env.location` the coffer file, `coffer_env.type` its type. |
+  | `coffer_type` | A tuple of coffer types, `("bank", "store")` by default. `plugin_contract` checks all of them, `coffer_env` uses the first one. The skeleton overrides it with `params=["bank", "store"]` so that every test runs on both types: keep that override. |
+  | `coffer_open` | A coffer created and already opened for writing (`"wb"`), closed after the test. |
   | `random_path`, `random_name` | A temporary directory, a random file name. |
 
 - `tests/test_plugin.py::test_contract` must pass and must not be removed or weakened.
