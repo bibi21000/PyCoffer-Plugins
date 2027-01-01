@@ -22,6 +22,13 @@ def test_contract(plugin_contract):
     plugin_contract(PLUGIN)
 
 
+def test_isolation(plugin_isolation):
+    """The data of the plugin stay confined : its loader refuses the data classes of
+    the other plugins and the hostile globals, and the plugin only writes under its
+    own arcname."""
+    plugin_isolation(PLUGIN)
+
+
 def test_roundtrip(coffer_env):
     with coffer_env.open("ab") as ff, ff.plugin(PLUGIN) as plg:
         plg.add(plg.Info(name="hello", value="world"))

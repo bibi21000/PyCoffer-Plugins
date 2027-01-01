@@ -74,6 +74,10 @@ a real `store` coffer:
   without arguments;
 - the store of a `FilePlugin` has a unique `arcname` in `.plugins/`, declares its
   `store_classes`, and can be written then read back through the restricted loader;
+- the data of a `FilePlugin` are confined: its loader refuses the hostile globals
+  (`os.system`, `eval`) and the data classes of the other plugins, its store stays under
+  its own `arcname`, and its instances get no handle on the coffer (`plugin_isolation`
+  fixture checks this on its own);
 - the command line (`cli()`) returns a click command, and the profile parameters are
   consistent.
 
